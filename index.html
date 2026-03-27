@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OnePrompt AI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+
+    <!-- PARTICLE CANVAS -->
+    <canvas id="particleCanvas"></canvas>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-logo">
+            <span class="logo-icon">⚡</span>
+            <span class="logo-text">OnePrompt <span class="logo-ai">AI</span></span>
+        </div>
+        <ul class="nav-links" id="navLinks">
+            <li><a href="#hero">Home</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+        </ul>
+        <div style="display:flex;align-items:center;gap:1rem;">
+            <div class="profile-avatar">JD</div>
+            <div class="hamburger" id="hamburger" onclick="toggleNav()" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="hero">
+        <div class="hero-bg-orbs">
+            <div class="orb orb1"></div>
+            <div class="orb orb2"></div>
+            <div class="orb orb3"></div>
+        </div>
+        <div class="hero-content">
+            <div class="hero-badge">✨ Powered by Advanced AI</div>
+            <h1 class="hero-title">Turn Your Idea into<br /><span class="gradient-text">AI Video Instantly</span></h1>
+            <p class="hero-sub">One prompt. Full script, images, voiceover, music, and video — generated in seconds.</p>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="fastMode" onclick="setMode('fast')">⚡ Fast Mode</button>
+                <button class="mode-btn" id="qualityMode" onclick="setMode('quality')">🎬 Quality Mode</button>
+            </div>
+            <div class="prompt-box">
+                <textarea id="userPrompt"
+                    placeholder="Describe your idea... e.g. 'A cinematic short film about a robot discovering emotions in a neon city'"
+                    rows="3"></textarea>
+                <button class="generate-btn" onclick="startGeneration()">
+                    <span class="btn-icon">🚀</span> Generate
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- PROCESSING ANIMATION -->
+    <section class="processing-section" id="processingSection" style="display:none;">
+        <div class="processing-card">
+            <div class="ai-loader">
+                <div class="loader-ring"></div>
+                <div class="loader-ring r2"></div>
+                <div class="loader-ring r3"></div>
+                <div class="loader-core">⚡</div>
+            </div>
+            <h2 class="processing-title">AI is generating your content...</h2>
+            <div class="processing-steps">
+                <div class="step" id="step1">🧠 Analyzing your idea</div>
+                <div class="step" id="step2">✍️ Writing script</div>
+                <div class="step" id="step3">🎨 Generating images</div>
+                <div class="step" id="step4">🎙️ Creating voiceover</div>
+                <div class="step" id="step5">🎵 Composing music</div>
+                <div class="step" id="step6">🎬 Rendering video</div>
+            </div>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- OUTPUT SECTION -->
+    <section class="output-section" id="outputSection" style="display:none;">
+        <div class="output-header">
+            <h2>Your AI-Generated Content</h2>
+            <div class="output-actions">
+                <button class="action-btn regen-btn" onclick="regenerate()">🔄 Regenerate</button>
+                <button class="action-btn edit-btn" onclick="editOutput()">✏️ Edit Output</button>
+                <button class="action-btn download-btn" onclick="downloadVideo()">⬇️ Download Video</button>
+            </div>
+        </div>
+
+        <!-- SCRIPT CARD -->
+        <div class="glass-card script-card reveal">
+            <div class="card-header"><span class="card-icon">🧠</span> AI-Enhanced Prompt</div>
+            <div class="prompt-display" id="promptDisplay"></div>
+        </div>
+
+        <!-- SCRIPT CARD -->
+        <div class="glass-card script-card reveal">
+            <div class="card-header"><span class="card-icon">✍️</span> Generated Script</div>
+            <div class="card-body" id="scriptOutput"></div>
+        </div>
+
+        <!-- IMAGE GALLERY -->
+        <div class="glass-card image-card reveal">
+            <div class="card-header"><span class="card-icon">🎨</span> AI Generated Images</div>
+            <div class="image-grid" id="imageGrid"></div>
+        </div>
+
+        <!-- VIDEO PREVIEW -->
+        <div class="glass-card video-card reveal">
+            <div class="card-header"><span class="card-icon">🎬</span> Video Preview</div>
+            <div class="video-player" id="videoPlayer">
+                <div class="video-slideshow" id="videoSlideshow"></div>
+                <div class="video-controls">
+                    <button class="vc-btn" onclick="togglePlay()" id="playBtn">▶ Play</button>
+                    <div class="vc-progress">
+                        <div class="vc-bar" id="vcBar"></div>
+                    </div>
+                    <span class="vc-time" id="vcTime">0:00 / 0:30</span>
+                    <button class="vc-fullscreen" onclick="toggleFullscreen()" title="Fullscreen">⛶</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VOICEOVER CARD -->
+        <div class="glass-card voice-card reveal">
+            <div class="card-header"><span class="card-icon">🎙️</span> AI Voiceover</div>
+            <div class="voice-text" id="voiceText"></div>
+            <div class="voice-waveform" id="voiceWaveform">
+                <div class="wave-bar" style="height:30%"></div>
+                <div class="wave-bar" style="height:60%"></div>
+                <div class="wave-bar" style="height:45%"></div>
+                <div class="wave-bar" style="height:80%"></div>
+                <div class="wave-bar" style="height:55%"></div>
+                <div class="wave-bar" style="height:90%"></div>
+                <div class="wave-bar" style="height:40%"></div>
+                <div class="wave-bar" style="height:70%"></div>
+                <div class="wave-bar" style="height:50%"></div>
+                <div class="wave-bar" style="height:85%"></div>
+                <div class="wave-bar" style="height:35%"></div>
+                <div class="wave-bar" style="height:65%"></div>
+                <div class="wave-bar" style="height:75%"></div>
+                <div class="wave-bar" style="height:45%"></div>
+                <div class="wave-bar" style="height:60%"></div>
+                <div class="wave-bar" style="height:30%"></div>
+            </div>
+            <div class="voice-styles">
+                <span class="voice-label">Voice Style:</span>
+                <button class="voice-btn active" onclick="selectVoice(this,'Male')">👨 Male</button>
+                <button class="voice-btn" onclick="selectVoice(this,'Female')">👩 Female</button>
+                <button class="voice-btn" onclick="selectVoice(this,'Calm')">😌 Calm</button>
+                <button class="voice-btn" onclick="selectVoice(this,'Energetic')">⚡ Energetic</button>
+            </div>
+            <button class="play-voice-btn" id="playVoiceBtn" onclick="playVoice()">▶ Play Voiceover</button>
+        </div>
+
+        <!-- MUSIC & EDITING -->
+        <div class="bottom-row reveal">
+            <div class="glass-card music-card">
+                <div class="card-header"><span class="card-icon">🎵</span> Music System</div>
+                <div class="music-options">
+                    <label class="music-opt active-opt" id="aiMusicOpt" onclick="selectMusic('ai')">
+                        <input type="radio" name="music" checked /> 🤖 Auto AI Music
+                    </label>
+                    <label class="music-opt" id="customMusicOpt" onclick="selectMusic('custom')">
+                        <input type="radio" name="music" /> 📁 Upload Custom Music
+                    </label>
+                </div>
+                <div id="uploadArea" style="display:none;" class="upload-area"
+                    onclick="document.getElementById('musicFile').click()">
+                    <span>🎵 Drop your music file here or click to browse</span>
+                    <input type="file" accept="audio/*" style="display:none;" id="musicFile" />
+                </div>
+                <div class="music-visualizer" id="musicViz">
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                    <div class="bar"></div>
+                </div>
+            </div>
+
+            <div class="glass-card editing-card">
+                <div class="card-header"><span class="card-icon">🎞️</span> Editing System</div>
+                <div class="editing-options">
+                    <div class="edit-opt active-edit" id="autoEdit">
+                        <div class="edit-icon">🤖</div>
+                        <div class="edit-label">Auto AI Editing</div>
+                        <div class="edit-desc">AI applies transitions, timing & effects</div>
+                        <div class="edit-badge">Active</div>
+                    </div>
+                    <div class="edit-opt" id="manualEdit" onclick="switchToManual()">
+                        <div class="edit-icon">✋</div>
+                        <div class="edit-label">Manual Editing</div>
+                        <div class="edit-desc">Take full control of your timeline</div>
+                        <button class="manual-btn">Open Editor</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section class="features-section" id="features">
+        <h2 class="section-title">Everything You Need</h2>
+        <p class="section-sub">From idea to viral video in one click</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="f-icon">🧠</div>
+                <h3>Smart Prompt Engine</h3>
+                <p>Transforms any rough idea into a detailed, optimized AI prompt automatically.</p>
+            </div>
+            <div class="feature-card">
+                <div class="f-icon">✍️</div>
+                <h3>Script Generation</h3>
+                <p>Cinematic scripts with scene descriptions, dialogue, and pacing — ready to produce.</p>
+            </div>
+            <div class="feature-card">
+                <div class="f-icon">🎨</div>
+                <h3>Image Generation</h3>
+                <p>5 unique AI-generated visuals per scene, styled to match your concept perfectly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="f-icon">🎙️</div>
+                <h3>AI Voiceover</h3>
+                <p>Multiple voice styles with natural-sounding narration synced to your script.</p>
+            </div>
+            <div class="feature-card">
+                <div class="f-icon">🎵</div>
+                <h3>Music Composer</h3>
+                <p>AI-composed background music that matches the mood and tempo of your video.</p>
+            </div>
+            <div class="feature-card">
+                <div class="f-icon">🎬</div>
+                <h3>Auto Video Editor</h3>
+                <p>Intelligent transitions, timing, and effects applied automatically by AI.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRICING SECTION -->
+    <section class="pricing-section" id="pricing">
+        <h2 class="section-title">Simple Pricing</h2>
+        <p class="section-sub">Start free, scale as you grow</p>
+        <div class="pricing-grid">
+            <div class="price-card">
+                <div class="price-tier">Starter</div>
+                <div class="price-amount">$0<span>/mo</span></div>
+                <ul class="price-features">
+                    <li>✓ 5 videos/month</li>
+                    <li>✓ Fast Mode only</li>
+                    <li>✓ 720p export</li>
+                    <li>✗ Custom music</li>
+                </ul>
+                <button class="price-btn">Get Started</button>
+            </div>
+            <div class="price-card featured-price">
+                <div class="price-badge">Most Popular</div>
+                <div class="price-tier">Pro</div>
+                <div class="price-amount">$29<span>/mo</span></div>
+                <ul class="price-features">
+                    <li>✓ 50 videos/month</li>
+                    <li>✓ Fast + Quality Mode</li>
+                    <li>✓ 4K export</li>
+                    <li>✓ Custom music</li>
+                </ul>
+                <button class="price-btn glow-btn">Start Pro</button>
+            </div>
+            <div class="price-card">
+                <div class="price-tier">Enterprise</div>
+                <div class="price-amount">$99<span>/mo</span></div>
+                <ul class="price-features">
+                    <li>✓ Unlimited videos</li>
+                    <li>✓ All modes</li>
+                    <li>✓ 8K export</li>
+                    <li>✓ API access</li>
+                </ul>
+                <button class="price-btn">Contact Sales</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="footer-inner">
+            <div class="footer-logo"><span class="logo-icon">⚡</span> OnePrompt <span class="logo-ai">AI</span></div>
+            <div class="footer-links">
+                <a href="#hero">Home</a>
+                <a href="#features">Features</a>
+                <a href="#pricing">Pricing</a>
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Blog</a>
+            </div>
+            <div class="footer-socials">
+                <a class="social-btn" href="#" title="Twitter">𝕏</a>
+                <a class="social-btn" href="#" title="GitHub">⌥</a>
+                <a class="social-btn" href="#" title="Discord">◈</a>
+                <a class="social-btn" href="#" title="LinkedIn">in</a>
+            </div>
+            <p style="font-size:0.8rem;">© 2026 OnePrompt AI. All rights reserved. Built with ⚡ and AI.</p>
+        </div>
+    </footer>
+
+    <!-- LIGHTBOX -->
+    <div class="lightbox-overlay hidden" id="lightbox" onclick="closeLightboxOnBg(event)">
+        <div class="lightbox-inner">
+            <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+            <button class="lightbox-nav lightbox-prev" onclick="lightboxNav(-1)">‹</button>
+            <img id="lightboxImg" src="" alt="Full view" />
+            <button class="lightbox-nav lightbox-next" onclick="lightboxNav(1)">›</button>
+            <div class="lightbox-counter" id="lightboxCounter"></div>
+        </div>
+    </div>
+
+    <!-- MANUAL EDITOR MODAL -->
+    <div class="modal-overlay hidden" id="editorModal" onclick="closeEditorOnBg(event)">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>🎞️ Manual Video Editor</h3>
+                <button class="modal-close" onclick="closeEditorModal()">✕</button>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="editor-toolbar">
+                <button class="editor-tool-btn active-tool" onclick="setTool(this,'Select')">↖ Select</button>
+                <button class="editor-tool-btn" onclick="setTool(this,'Cut')">✂ Cut</button>
+                <button class="editor-tool-btn" onclick="setTool(this,'Trim')">⊢ Trim</button>
+                <button class="editor-tool-btn" onclick="setTool(this,'Fade')">◑ Fade</button>
+                <button class="editor-tool-btn" onclick="setTool(this,'Text')">T Text</button>
+                <button class="editor-tool-btn" onclick="setTool(this,'Zoom')">⊕ Zoom</button>
+            </div>
+
+            <!-- Timeline -->
+            <div class="timeline-wrap">
+                <div class="timeline-ruler">
+                    <div class="ruler-tick">0s</div>
+                    <div class="ruler-tick">5s</div>
+                    <div class="ruler-tick">10s</div>
+                    <div class="ruler-tick">15s</div>
+                    <div class="ruler-tick">20s</div>
+                    <div class="ruler-tick">25s</div>
+                    <div class="ruler-tick">30s</div>
+                </div>
+                <div class="timeline-tracks">
+                    <div class="track">
+                        <div class="track-label">Video</div>
+                        <div class="track-lane">
+                            <div class="track-clip clip-video">🎬 Main Clip</div>
+                            <div class="playhead"></div>
+                        </div>
+                    </div>
+                    <div class="track">
+                        <div class="track-label">Images</div>
+                        <div class="track-lane">
+                            <div class="track-clip clip-audio">🖼 Slideshow</div>
+                        </div>
+                    </div>
+                    <div class="track">
+                        <div class="track-label">Voice</div>
+                        <div class="track-lane">
+                            <div class="track-clip clip-voice">🎙 Narration</div>
+                        </div>
+                    </div>
+                    <div class="track">
+                        <div class="track-label">Music</div>
+                        <div class="track-lane">
+                            <div class="track-clip clip-music">🎵 Background</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Properties -->
+            <div class="editor-props">
+                <div class="prop-group">
+                    <label>Transition Speed</label>
+                    <input type="range" min="1" max="10" value="5" />
+                </div>
+                <div class="prop-group">
+                    <label>Transition Style</label>
+                    <select>
+                        <option>Fade</option>
+                        <option>Slide Left</option>
+                        <option>Zoom In</option>
+                        <option>Dissolve</option>
+                        <option>Wipe</option>
+                    </select>
+                </div>
+                <div class="prop-group">
+                    <label>Music Volume</label>
+                    <input type="range" min="0" max="100" value="70" />
+                </div>
+                <div class="prop-group">
+                    <label>Voice Volume</label>
+                    <input type="range" min="0" max="100" value="90" />
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="modal-cancel-btn" onclick="closeEditorModal()">Cancel</button>
+                <button class="modal-save-btn" onclick="saveEdits()">💾 Save & Apply</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
